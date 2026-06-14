@@ -11,15 +11,7 @@ happily make up plausible-but-wrong numbers.
 
 ## What's running (architecture)
 
-```
-OpenShift AI Dashboard
-        │
-        ▼
-Gen AI Playground  ──►  Llama Stack  ──►  vLLM (llama-3-1-8b)
-                                  │
-                                  └──►  MCP server "loan-engine"  ──►  decision table
-                                        (tool: recommend_loan)          (ZEN / GoRules)
-```
+![Architecture: Gen AI Playground → Llama Stack → vLLM, with the loan-engine MCP server and its decision table](img/diagram.png)
 
 - **Model:** `llama-3-1-8b`, served by **vLLM**.
 - **⚙️ Hardware — vLLM runs CPU-only on an Intel Xeon.** The model serving node is an
@@ -151,6 +143,36 @@ The assistant will call `recommend_loan` with `nationality="Citizen"`, `amount=5
 > Based on your details, you are eligible for the following loans:
 > 1. **Flexible Personal Loan** — Unlimited amount, up to 60 months repayment.
 > 2. **Personal Finance without Salary Transfer** — Up to USD 200,000, up to 48 months repayment.
+
+### More examples to try
+
+A few more prompts and the answers you should get back:
+
+**Foreign National, smaller amount:**
+
+```text
+I am a Foreign National looking for a loan of 2000 USD for 6 months. What are my options?
+```
+
+> The recommended loans for a Foreign National looking for a loan of 2000 USD for 6 months are:
+> - **Flexible Personal Loan** — Unlimited maximum limit, up to 60 months of repayment.
+> - **Personal Finance without Salary Transfer** — Maximum limit of USD 150,000, up to 48 months of repayment.
+
+**Citizen, repayment at the 60-month edge** (only the Flexible Personal Loan qualifies — Personal Finance caps at 48 months):
+
+```text
+I'm a citizen and I'd like to borrow 5000 USD repaid over 60 months. What's available?
+```
+
+> The recommended loan for the applicant is the **Flexible Personal Loan** with a maximum limit of **Unlimited** and a maximum repayment period of **Up-to 60 Months**.
+
+**Missing details** (the assistant asks for what it needs before calling the tool):
+
+```text
+Can I get a loan?
+```
+
+> I can help with that. Could you tell me your nationality (Citizen or Foreign National), how much you'd like to borrow in USD, and over how many months you'd like to repay?
 
 ---
 
